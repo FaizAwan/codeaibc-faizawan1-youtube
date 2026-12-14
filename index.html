@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamHub — Watch, learn, create</title>
+<meta name="description" content="StreamHub: a demo video platform interface built with HTML, CSS and JavaScript.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff3d3d'/><path d='M13 10l10 6-10 6z' fill='%23fff'/></svg>">
+</head>
+<body>
+<a class="skip-link" href="#feed">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__left">
+    <button id="menuBtn" class="icon-btn" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <a class="brand" href="#" id="brandLink" aria-label="StreamHub home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff3d3d"/><path d="M13 10l10 6-10 6z" fill="#fff"/></svg>
+      <span>Stream<em>Hub</em></span>
+    </a>
+  </div>
+  <form class="search" id="searchForm" role="search">
+    <label class="sr-only" for="searchInput">Search videos</label>
+    <input id="searchInput" type="search" placeholder="Search videos, channels, topics…" autocomplete="off">
+    <button type="submit" class="search__btn" aria-label="Search">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    </button>
+  </form>
+  <div class="topbar__right">
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle light theme">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+    </button>
+    <button class="avatar" aria-label="Account (demo)">A</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+    <ul class="sidebar__list">
+      <li><button class="side-link is-active" data-filter="all"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Home</button></li>
+      <li><button class="side-link" data-filter="trending"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Trending</button></li>
+      <li><button class="side-link" data-filter="watchlater"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Watch later</button></li>
+      <li><button class="side-link" data-filter="liked"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1h3zm0 0l4-7a2 2 0 013.6 1.6L14 9h5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.8 20H7"/></svg>Liked videos</button></li>
+    </ul>
+    <h2 class="sidebar__heading">Categories</h2>
+    <ul class="sidebar__list" id="catList"></ul>
+    <p class="sidebar__note">Demo interface — data lives only in this browser.</p>
+  </nav>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="feed" class="feed">
+    <div class="chips" id="chips" role="tablist" aria-label="Category filters"></div>
+    <h1 class="feed__title" id="feedTitle">Recommended</h1>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="emptyMsg" hidden>No videos match your search. Try another keyword.</p>
+  </main>
+</div>
+
+<!-- Watch overlay -->
+<div class="watch" id="watch" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="watch__inner">
+    <button class="icon-btn watch__close" id="watchClose" aria-label="Close video">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="watch__player" id="wPlayer"></div>
+    <div class="watch__cols">
+      <section class="watch__main">
+        <h1 id="wTitle" class="watch__title"></h1>
+        <div class="watch__meta">
+          <div class="watch__channel">
+            <span class="avatar avatar--lg" id="wAvatar" aria-hidden="true"></span>
+            <div><strong id="wChannel"></strong><span class="muted" id="wSubs"></span></div>
+            <button class="btn btn--primary" id="wSubBtn">Subscribe</button>
+          </div>
+          <div class="watch__actions">
+            <button class="btn" id="wLike" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1h3zm0 0l4-7a2 2 0 013.6 1.6L14 9h5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.8 20H7"/></svg>
+              <span id="wLikeCount">0</span>
+            </button>
+            <button class="btn" id="wSave" aria-pressed="false">Save</button>
+          </div>
+        </div>
+        <p class="watch__desc" id="wDesc"></p>
+        <h2 class="watch__h2">Comments <span class="muted" id="cCount"></span></h2>
+        <form class="cform" id="cForm">
+          <label class="sr-only" for="cInput">Add a comment</label>
+          <input id="cInput" placeholder="Add a comment…" maxlength="300" required>
+          <button class="btn btn--primary" type="submit">Comment</button>
+        </form>
+        <ul class="comments" id="cList"></ul>
+      </section>
+      <aside class="watch__side">
+        <h2 class="watch__h2">Up next</h2>
+        <div id="upNext" class="upnext"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
